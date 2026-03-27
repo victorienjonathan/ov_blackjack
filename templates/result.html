@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Résultats de la partie</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body style="background-image: url('{{ url_for('static', filename='background.jpg') }}'); background-size: cover;">
+    <div class="container fade-in">
+        <h1>Résultats de la manche</h1>
+
+        <h2>Banque :</h2>
+        <div class="cards">
+            {% for carte in banque %}
+                <img src="{{ url_for('static', filename='cards/' + carte_vers_image(carte)) }}"
+                     width="80"
+                     onload="playSound('flip')"
+                     style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+            {% endfor %}
+        </div>
+        <p>Score Banque : {{ banque|calc_score }}</p>
+
+        <hr>
+        <h2>Joueurs :</h2>
+        {% for nom, data in resultats.items() %}
+            <div class="joueur">
+                <h3>{{ nom }} - Solde : {{ data.solde }}€</h3>
+                {% for main_name, score, resultat in data.resultats %}
+                    <h4>{{ "Main principale" if main_name == "main" else "Main secondaire" }} - {{ resultat }}</h4>
+
+                    {% if "Gagné" in resultat %}
+                        <script>playSound('win');</script>
+                    {% endif %}
+
+                    <div class="cards">
+                        {% for carte in joueurs[nom][main_name] %}
+                            <img src="{{ url_for('static', filename='cards/' + carte_vers_image(carte)) }}"
+                                 width="80"
+                                 onload="playSound('flip')"
+                                 style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+                        {% endfor %}
+                    </div>
+                    <p>Score : {{ score }}</p>
+                {% endfor %}
+            </div>
+            <hr>
+        {% endfor %}
+
+        {% if session.get('peut_continuer') %}
+            <a class="button" href="{{ url_for('continuer') }}">
+                <img src="{{ url_for('static', filename='icons/rejouer.png') }}" width="20">
+                Continuer la partie
+            </a>
+        {% else %}
+            <p>Tous les joueurs sont à 0. Fin de la partie.</p>
+            <a class="button" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='icons/rejouer.png') }}" width="20">
+                Démarrer une nouvelle partie
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- 🎵 Sons -->
+    <audio id="flip" src="{{ url_for('static', filename='sounds/card_flip.mp3') }}"></audio>
+    <audio id="win" src="{{ url_for('static', filename='sounds/jeton_win.mp3') }}"></audio>
+    <audio id="bg-music" src="{{ url_for('static', filename='sounds/casino_bg.mp3') }}" autoplay loop></audio>
+
+    <!-- 🎵 Bouton mute -->
+    <div style="position: fixed; bottom: 10px; right: 10px;">
+        <button onclick="toggleMusic()" style="background: rgba(255,255,255,0.2); border: none; color: white; font-size: 24px;">🎵</button>
+    </div>
+
+    <script>
+        function playSound(id) {
+            const audio = document.getElementById(id);
+            if (audio) {
+                audio.currentTime = 0;
+                audio.play();
+            }
+        }
+
+        function toggleMusic() {
+            const music = document.getElementById("bg-music");
+            music.muted = !music.muted;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Tour de {{ joueur }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body style="background-image: url('{{ url_for('static', filename='background.jpg') }}'); background-size: cover;">
+    <div class="container fade-in">
+        <h2>Tour de {{ joueur }}</h2>
+        <p>Solde : {{ infos["solde"] }} €</p>
+
+        {% if main_name == 'main' %}
+            <h3>Main principale (mise : {{ infos["mise"] }} €)</h3>
+        {% else %}
+            <h3>Seconde main (mise : {{ infos["mise_split"] }} €)</h3>
+        {% endif %}
+
+        <div class="cards">
+            {% for carte in infos[main_name] %}
+                <img src="{{ url_for('static', filename='cards/' + carte_vers_image(carte)) }}"
+                     width="80"
+                     onload="playSound('flip')"
+                     style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+            {% endfor %}
+        </div>
+
+        <p>Score : {{ score }}</p>
+
+        <form method="POST">
+            <button name="action" value="Tirer">
+                <img src="{{ url_for('static', filename='icons/tirer.png') }}" width="20"> Tirer
+            </button>
+
+            <button name="action" value="Rester">
+                <img src="{{ url_for('static', filename='icons/rester.png') }}" width="20"> Rester
+            </button>
+
+            {% set mise_active = infos["mise"] if main_name == 'main' else infos["mise_split"] %}
+            {% if infos["solde"] >= mise_active %}
+                <button name="action" value="Doubler">
+                    <img src="{{ url_for('static', filename='icons/doubler.png') }}" width="20"> Doubler
+                </button>
+            {% endif %}
+
+            {% if split_possible and not infos["split"] and main_name == "main" %}
+                <button name="action" value="Split">
+                    <img src="{{ url_for('static', filename='icons/split.png') }}" width="20"> Split
+                </button>
+            {% endif %}
+        </form>
+
+        <!-- Affichage des décisions des autres joueurs -->
+        {% if meta_infos.continuer %}
+            <p style="color: gold;">
+                {{ meta_infos.continuer|length }} joueur(s) continuent : {{ meta_infos.continuer|join(", ") }}
+            </p>
+        {% endif %}
+
+        {% if meta_infos.arretent %}
+            <p style="color: lightcoral;">
+                {{ meta_infos.arretent|length }} joueur(s) ont quitté la table : {{ meta_infos.arretent|join(", ") }}
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- SONS -->
+    <audio id="flip" src="{{ url_for('static', filename='sounds/card_flip.mp3') }}"></audio>
+    <audio id="win" src="{{ url_for('static', filename='sounds/jeton_win.mp3') }}"></audio>
+    <audio id="bg-music" src="{{ url_for('static', filename='sounds/casino_bg.mp3') }}" autoplay loop></audio>
+
+    <!-- BOUTON MUTE -->
+    <div style="position: fixed; bottom: 10px; right: 10px;">
+        <button onclick="toggleMusic()" style="background: rgba(255,255,255,0.2); border: none; color: white; font-size: 24px;">🎵</button>
+    </div>
+
+    <script>
+        function playSound(id) {
+            const audio = document.getElementById(id);
+            if (audio) {
+                audio.currentTime = 0;
+                audio.play();
+            }
+        }
+
+        function toggleMusic() {
+            const music = document.getElementById("bg-music");
+            music.muted = !music.muted;
+        }
+    </script>
+</body>
+</html>

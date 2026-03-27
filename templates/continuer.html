@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Continuer la partie ?</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body style="background-image: url('{{ url_for('static', filename='background.jpg') }}'); background-size: cover;">
+    <div class="container fade-in" style="text-align: center;">
+        <h1>Continuer la partie ?</h1>
+        <p>Chaque joueur peut décider de continuer ou non.</p>
+
+        <form method="POST">
+            {% for nom, infos in joueurs.items() %}
+                <div class="joueur-form">
+                    <h3>{{ nom }} - Solde : {{ infos["solde"] }} €</h3>
+                    {% if infos["solde"] > 0 %}
+                        <label>
+                            <input type="radio" name="decision_{{ nom }}" value="continuer" checked>
+                            Continuer
+                        </label>
+                        <label>
+                            <input type="radio" name="decision_{{ nom }}" value="arreter">
+                            Quitter la table
+                        </label>
+                    {% else %}
+                        <p style="color: red;">Solde insuffisant. {{ nom }} est automatiquement retiré.</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <input type="submit" value="Valider les décisions" class="button">
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Accueil - Black Jack</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body style="background-image: url('{{ url_for('static', filename='background.jpg') }}'); background-size: cover;">
+    <div class="container fade-in" style="text-align: center;">
+        <h1>Bienvenue au Black Jack</h1>
+        <p>Entrez les noms des joueurs (max 4) :</p>
+
+        <form method="POST" style="max-width: 400px; margin: auto;">
+            {% for i in range(4) %}
+                <input type="text" name="joueur{{ i + 1 }}" placeholder="Joueur {{ i + 1 }}" class="input-field"><br>
+            {% endfor %}
+            <input type="submit" value="Commencer" class="button">
+        </form>
+    </div>
+</body>
+</html>

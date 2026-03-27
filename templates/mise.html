@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mises des joueurs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body style="background-image: url('{{ url_for('static', filename='background.jpg') }}'); background-size: cover;">
+    <div class="container fade-in" style="text-align: center;">
+        <h1>Entrer vos mises</h1>
+
+        {% if infos.continuer %}
+            <p style="color: gold;">
+                {{ infos.continuer|length }} joueur(s) continuent : {{ infos.continuer|join(", ") }}
+            </p>
+        {% endif %}
+        {% if infos.arretent %}
+            <p style="color: lightcoral;">
+                {{ infos.arretent|length }} joueur(s) ont quitté la table : {{ infos.arretent|join(", ") }}
+            </p>
+        {% endif %}
+
+        <form method="POST" style="max-width: 400px; margin: auto;">
+            {% for nom in ordre %}
+                <div class="mise-group fade-in" style="margin-bottom: 20px;">
+                    <label for="mise_{{ nom }}">
+                        {{ nom }} (Solde : {{ joueurs[nom]["solde"] }} €)
+                    </label><br>
+                    <input type="number" min="1" max="{{ joueurs[nom]['solde'] }}" name="mise_{{ nom }}"
+                           required class="input-field" placeholder="Votre mise">
+                </div>
+            {% endfor %}
+            <input type="submit" value="Valider les mises" class="button">
+        </form>
+    </div>
+</body>
+</html>
